@@ -1,4 +1,3 @@
-import type { Value } from '../../value'
 import type { BuiltinSpec } from '../types'
 import { emit } from '../utils'
 import { resolveArgs } from './args'
@@ -39,7 +38,7 @@ const splitRegexBuiltin: BuiltinSpec = {
     const cps = toCodepoints(str)
     for (const { re, flags } of resolveArgs(args, input, env, tracker, evaluate, span)) {
       const compiled = compile(re, flags, span)
-      yield emit(piecesBetween(cps, compiled) as Value, span, tracker)
+      yield emit(piecesBetween(cps, compiled), span, tracker)
     }
   },
 }

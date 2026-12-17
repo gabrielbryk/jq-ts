@@ -5,7 +5,6 @@ import { parsePattern } from './parse'
 import type { Program } from './program'
 import { PikeVM } from './vm'
 
-export type { RegexFlags } from './ast'
 export { RegexError } from './errors'
 
 /** One captured group within a {@link RegexMatch}. Indices are codepoints. */

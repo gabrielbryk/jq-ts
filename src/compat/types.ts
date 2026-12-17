@@ -33,8 +33,7 @@ export interface CompatibilityAnalysisResult extends CompatibilityCheckResult {
 }
 
 export type ExecutionResult =
-  | { ok: true; outputs: Value[] }
-  | { ok: false; error: string; stage?: CompatibilityStage }
+  { ok: true; outputs: Value[] } | { ok: false; error: string; stage?: CompatibilityStage }
 
 export interface CompareWithJqResult {
   compatible: boolean
