@@ -21,10 +21,7 @@ export const fromstreamBuiltins: BuiltinSpec[] = [
       let acc: Value = null
       let flush = false
       for (const event of evaluate(args[0]!, input, env, tracker)) {
-        if (flush) {
-          acc = null
-          flush = false
-        }
+        if (flush) acc = null
         if (!Array.isArray(event)) {
           throw new RuntimeError('fromstream: stream events must be arrays', span)
         }
