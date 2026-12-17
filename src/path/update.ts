@@ -14,7 +14,7 @@ const updateObjectSegment = (
   span: Span,
   depth: number
 ): Value => {
-  let obj: Record<string, Value> = {}
+  let obj: Record<string, Value>
   if (isPlainObject(root)) {
     obj = { ...root }
   } else if (root === null) {
@@ -41,7 +41,7 @@ const updateArraySegment = (
   span: Span,
   depth: number
 ): Value => {
-  let arr: Value[] = []
+  let arr: Value[]
   if (Array.isArray(root)) {
     arr = [...root]
   } else if (root === null) {
