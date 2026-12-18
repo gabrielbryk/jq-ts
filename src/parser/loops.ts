@@ -9,9 +9,9 @@ export function parseReduce(p: ParserState, start: Token): ReduceNode {
   p.consume('As', 'Expected "as" after reduce source')
   const pattern = parseBindingPattern(p)
   p.consume('LParen', 'Expected "(" after binding pattern')
-  const init = p.parseComma(p)
+  const init = p.parseDef(p, true)
   p.consume('Semicolon', 'Expected ";" after init')
-  const update = p.parseComma(p)
+  const update = p.parseDef(p, true)
   const end = p.consume('RParen', 'Expected ")" after update')
   return {
     kind: 'Reduce',
@@ -28,12 +28,12 @@ export function parseForeach(p: ParserState, start: Token): ForeachNode {
   p.consume('As', 'Expected "as" after foreach source')
   const pattern = parseBindingPattern(p)
   p.consume('LParen', 'Expected "(" after binding pattern')
-  const init = p.parseComma(p)
+  const init = p.parseDef(p, true)
   p.consume('Semicolon', 'Expected ";" after init')
-  const update = p.parseComma(p)
+  const update = p.parseDef(p, true)
   let extract: FilterNode | undefined
   if (p.match('Semicolon')) {
-    extract = p.parseComma(p)
+    extract = p.parseDef(p, true)
   }
   const end = p.consume('RParen', 'Expected ")" after foreach body')
   return {

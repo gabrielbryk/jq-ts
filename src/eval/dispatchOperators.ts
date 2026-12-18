@@ -62,7 +62,7 @@ export function* evalBool(
 }
 
 /**
- * Binary arithmetic and comparison operators (cartesian product of operands).
+ * Binary arithmetic and comparison operators (cartesian product; right operand is the outer loop, as in jq).
  */
 export function* evalBinary(
   node: BinaryNode,
@@ -71,10 +71,10 @@ export function* evalBinary(
   tracker: LimitTracker,
   evaluate: Evaluator
 ): Generator<Value, void, undefined> {
-  const leftRes = Array.from(evaluate(node.left, input, env, tracker))
-  const rightRes = Array.from(evaluate(node.right, input, env, tracker))
-  for (const l of leftRes) {
-    for (const r of rightRes) {
+  // jq order: the right operand is the outer loop and the left the inner one,
+  // so `[(1,2) + (10,20)]` is `[11,12,21,22]` and `error("a") + error("b")` raises "b".
+  for (const r of evaluate(node.right, input, env, tracker)) {
+    for (const l of evaluate(node.left, input, env, tracker)) {
       yield emit(applyBinaryOp(node.op, l, r, node.span), node.span, tracker)
     }
   }

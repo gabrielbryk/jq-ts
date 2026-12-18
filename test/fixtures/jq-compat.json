@@ -4087,5 +4087,226 @@
     "name": "regex: anchor bufStart and bufEnd full match",
     "expr": "test(\"\\\\Aabc\\\\z\")",
     "input": "abc"
+  },
+  {
+    "name": "destructure: keyword keys",
+    "expr": ". as {as: $kw, if: $i} | [$kw, $i]",
+    "input": {
+      "as": 1,
+      "if": 2
+    }
+  },
+  {
+    "name": "destructure: computed key",
+    "expr": ". as {as: $kw, \"str\": $str, (\"e\"+\"x\"+\"p\"): $exp} | [$kw, $str, $exp]",
+    "input": {
+      "as": 1,
+      "str": 2,
+      "exp": 3
+    }
+  },
+  {
+    "name": "destructure: $name:pattern",
+    "expr": ". as {$a, $b:[$c, $d]}| [$a, $b, $c, $d]",
+    "input": {
+      "a": 1,
+      "b": [
+        2,
+        {
+          "d": 3
+        }
+      ]
+    }
+  },
+  {
+    "name": "destructure: multi-valued computed keys",
+    "expr": "[. as {(\"a\",\"b\"): $x, (\"c\",\"d\"): $y} | [$x,$y]]",
+    "input": {
+      "a": 1,
+      "b": 2,
+      "c": 3,
+      "d": 4
+    }
+  },
+  {
+    "name": "destructure: computed keys in reduce",
+    "expr": "reduce .[] as {(\"a\",\"b\"): $x} (0; . + $x)",
+    "input": [
+      {
+        "a": 1,
+        "b": 2
+      }
+    ]
+  },
+  {
+    "name": "destructure: computed keys in foreach",
+    "expr": "[foreach .[] as {(\"a\",\"b\"): $x} (0; . + $x)]",
+    "input": [
+      {
+        "a": 1,
+        "b": 2
+      }
+    ]
+  },
+  {
+    "name": "object construction: keyword keys",
+    "expr": "{if:1, null:2, true:3, and:4, as:5} | keys",
+    "input": null
+  },
+  {
+    "name": "def: $params",
+    "expr": "def f($a; $b): [$a, $b]; [f(1,2; 3,4)]",
+    "input": null
+  },
+  {
+    "name": "def: mixed $ and filter params",
+    "expr": "def f($a; b): [$a, b]; [f(1,2; 3)]",
+    "input": null
+  },
+  {
+    "name": "def: $param equals filter param",
+    "expr": "def x(a;b): a as $a | b as $b | $a + $b; def y($a;$b): $a + $b; def check(a;b): [x(a;b)] == [y(a;b)]; check(.[];.[]*2)",
+    "input": [1, 2, 3]
+  },
+  {
+    "name": "def: after comma",
+    "expr": "[1, def f: 2; f]",
+    "input": null
+  },
+  {
+    "name": "def: in as body",
+    "expr": "[1,2] | [.[] as $x | def f: $x*2; f]",
+    "input": null
+  },
+  {
+    "name": "def: nested shadowing (jq.test 798)",
+    "expr": "def f: 1; def g: f, def f: 2; def g: 3; f, def f: g; f, g; def f: 4; [f, def f: g; def g: 5; f, g]+[f,g]",
+    "input": null
+  },
+  {
+    "name": "def: scoping (jq.test 873)",
+    "expr": "def id(x):x; 2000 as $x | def f(x):1 as $x | id([$x, x, x]); def g(x): 100 as $x | f($x,$x+x); [g($x)]",
+    "input": "more testing"
+  },
+  {
+    "name": "reduce: pipe in init",
+    "expr": "reduce .[] as $x (4 as $e | $e; . + $x)",
+    "input": [1, 2]
+  },
+  {
+    "name": "reduce: pipe in update",
+    "expr": "reduce .[] as {$x,$y} (null; .x += $x | .y += [$y])",
+    "input": [
+      {
+        "x": "a",
+        "y": 1
+      },
+      {
+        "x": "b",
+        "y": 2
+      },
+      {
+        "x": "c",
+        "y": 3
+      }
+    ]
+  },
+  {
+    "name": "reduce: as in init (jq.test 2289)",
+    "expr": "reduce .[] as $then (4 as $else | $else; . as $elif | . + $then * $elif)",
+    "input": [1, 2, 3]
+  },
+  {
+    "name": "foreach: pipes in update and extract",
+    "expr": "[foreach .[] as $x (0; . + $x | . * 2; ., -.)]",
+    "input": [1, 2]
+  },
+  {
+    "name": "number: leading dot",
+    "expr": "[.5, .00005, .5e1]",
+    "input": null
+  },
+  {
+    "name": "number: leading dot in comparison",
+    "expr": "[1, 0.1] | map(select(. > .5))",
+    "input": null
+  },
+  {
+    "name": "array: pipe applies to the whole comma list",
+    "expr": "[1,2 | .+1]",
+    "input": null
+  },
+  {
+    "name": "array: pipe with booleans (man.test 793)",
+    "expr": "[true, false | not]",
+    "input": null
+  },
+  {
+    "name": "array: pipe after generator",
+    "expr": "[.[] | select(. > 1)]",
+    "input": [1, 2, 3]
+  },
+  {
+    "name": "binary: generator operand order (+)",
+    "expr": "[(1,2) + (10,20)]",
+    "input": null
+  },
+  {
+    "name": "binary: generator operand order (*)",
+    "expr": "[(1,2) * (3,4)]",
+    "input": null
+  },
+  {
+    "name": "binary: generator operand order (/)",
+    "expr": "[.[] / .[]]",
+    "input": [1, 2]
+  },
+  {
+    "name": "binary: foreach with generator operands (jq.test 353)",
+    "expr": "[foreach .[] / .[] as $i (0; . + $i)]",
+    "input": [1, 2]
+  },
+  {
+    "name": "label: break under select in array",
+    "expr": "[ label $if | range(10) | ., (select(. == 5) | break $if) ]",
+    "input": null
+  },
+  {
+    "name": "label: break nested under pipe",
+    "expr": "[label $f | 1, (2 | break $f), 3]",
+    "input": null
+  },
+  {
+    "name": "label: break at top of body",
+    "expr": "[label $f | 1, 2, break $f, 3]",
+    "input": null
+  },
+  {
+    "name": "recurse(f; cond): cond filters before emit (man.test 676)",
+    "expr": "[recurse(. * .; . < 20)]",
+    "input": 2
+  },
+  {
+    "name": "recurse(f; cond): counting",
+    "expr": "[recurse(.+1; . < 3)]",
+    "input": 0
+  },
+  {
+    "name": "trim: unicode whitespace",
+    "expr": "[trim, ltrim, rtrim] | map(length)",
+    "input": "\t\n\u000b\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000abc\t\n\u000b\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+  },
+  {
+    "name": "length: null",
+    "expr": "[.[] | length]",
+    "input": [
+      [1, 2],
+      "string",
+      {
+        "a": 2
+      },
+      null,
+      -5
+    ]
   }
 ]

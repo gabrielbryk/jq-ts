@@ -4,7 +4,7 @@ import type { LimitTracker } from '../limits'
 import type { Evaluator } from '../types'
 import type { Value } from '../value'
 import { emit } from './common'
-import { bindFrame, getVar } from './env'
+import { bindFrames, getVar } from './env'
 import type { EnvStack } from './types'
 
 /**
@@ -86,7 +86,8 @@ export function* evalAs(
   const values = Array.from(evaluate(node.bind, input, env, tracker))
   for (const val of values) {
     // Use a new frame for the binding to ensure correct scoping and avoid mutation issues
-    const newEnv = bindFrame(node.pattern, val, env)
-    yield* evaluate(node.body, input, newEnv, tracker)
+    for (const newEnv of bindFrames(node.pattern, val, env, tracker, evaluate)) {
+      yield* evaluate(node.body, input, newEnv, tracker)
+    }
   }
 }

@@ -4,7 +4,7 @@ import type { LimitTracker } from '../limits'
 import type { Evaluator } from '../types'
 import { describeType, isPlainObject, isValueArray, type Value } from '../value'
 import { emit } from './common'
-import { bindFrame } from './env'
+import { bindFrames } from './env'
 import type { EnvStack } from './types'
 
 /**
@@ -70,14 +70,15 @@ export const evalReduce = function* (
 
   for (const item of evaluate(node.source, input, env, tracker)) {
     tracker.step(node.span)
-    // Use a new frame for the binding to ensure correct scoping and avoid mutation issues
-    const newEnv = bindFrame(node.pattern, item, env)
-
-    const updates = Array.from(evaluate(node.update, acc, newEnv, tracker))
-    if (updates.length !== 1) {
-      throw new RuntimeError('Reduce update must produce single value', node.update.span)
+    // Use a new frame for the binding to ensure correct scoping and avoid mutation issues.
+    // A destructuring pattern with computed keys can bind several ways; each is one iteration.
+    for (const newEnv of bindFrames(node.pattern, item, env, tracker, evaluate)) {
+      const updates = Array.from(evaluate(node.update, acc, newEnv, tracker))
+      if (updates.length !== 1) {
+        throw new RuntimeError('Reduce update must produce single value', node.update.span)
+      }
+      acc = updates[0]!
     }
-    acc = updates[0]!
   }
   yield emit(acc, node.span, tracker)
 }
@@ -108,21 +109,22 @@ export const evalForeach = function* (
 
   for (const item of evaluate(node.source, input, env, tracker)) {
     tracker.step(node.span)
-    // Use a new frame for the binding to ensure correct scoping and avoid mutation issues
-    const newEnv = bindFrame(node.pattern, item, env)
-
-    const updates = Array.from(evaluate(node.update, acc, newEnv, tracker))
-    if (updates.length !== 1) {
-      throw new RuntimeError('Foreach update must produce single value', node.update.span)
-    }
-    acc = updates[0]!
-
-    if (node.extract) {
-      for (const extracted of evaluate(node.extract, acc, newEnv, tracker)) {
-        yield emit(extracted, node.span, tracker)
+    // Use a new frame for the binding to ensure correct scoping and avoid mutation issues.
+    // A destructuring pattern with computed keys can bind several ways; each is one iteration.
+    for (const newEnv of bindFrames(node.pattern, item, env, tracker, evaluate)) {
+      const updates = Array.from(evaluate(node.update, acc, newEnv, tracker))
+      if (updates.length !== 1) {
+        throw new RuntimeError('Foreach update must produce single value', node.update.span)
       }
-    } else {
-      yield emit(acc, node.span, tracker)
+      acc = updates[0]!
+
+      if (node.extract) {
+        for (const extracted of evaluate(node.extract, acc, newEnv, tracker)) {
+          yield emit(extracted, node.span, tracker)
+        }
+      } else {
+        yield emit(acc, node.span, tracker)
+      }
     }
   }
 }

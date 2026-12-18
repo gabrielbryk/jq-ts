@@ -198,7 +198,12 @@ export type BindingPattern =
  * sub-pattern bound to its value.
  */
 export interface ObjectPatternEntry {
+  /** Literal key. For a computed key (`keyExpr`) this is empty and unused. */
   key: string
+  /** Computed key `(expr)`, evaluated against the value being destructured; may yield several keys. */
+  keyExpr?: FilterNode
+  /** `$name: pattern` binds `$name` to the value at the key *and* destructures it with `pattern`. */
+  keyVar?: string
   pattern: BindingPattern
   span: Span
 }

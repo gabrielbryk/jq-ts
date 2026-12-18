@@ -56,6 +56,8 @@ export const coerceBuiltins: BuiltinSpec[] = [
         yield emit(Object.keys(input).length, span, tracker)
       } else if (typeof input === 'number') {
         yield emit(Math.abs(input), span, tracker)
+      } else if (input === null) {
+        yield emit(0, span, tracker)
       } else {
         throw new RuntimeError(`Cannot take length of ${describeType(input)}`, span)
       }
