@@ -62,12 +62,11 @@ jobs:
 
       - name: Create Release Pull Request or Publish to npm
         id: changesets
-        # Stay on v1: action v2 requires Changesets CLI v3 (Node >=22), and we
-        # are on CLI v2. Bump both together.
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          publish: pnpm run release
-          commit: 'chore: release package'
-          title: 'chore: release package'
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          # v2 requires custom tokens via this input (the GITHUB_TOKEN env var
+          # is ignored) and pushes release commits/tags via the GitHub API.
+          github-token: ${{ steps.app-token.outputs.token }}
+          publish-script: pnpm run release
+          commit-message: 'chore: release package'
+          pr-title: 'chore: release package'
