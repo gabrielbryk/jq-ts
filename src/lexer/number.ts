@@ -8,7 +8,7 @@ import { advance, makeSpan, peek, pushToken, type Scanner } from './scanner'
  */
 const readNumber = (s: Scanner, tokenStart: number): number => {
   while (isDigit(peek(s))) advance(s)
-  if (peek(s) === '.' && isDigit(peek(s, 1))) {
+  if (peek(s) === '.' && (s.pos > tokenStart ? isDigit(peek(s, 1)) : true)) {
     advance(s)
     while (isDigit(peek(s))) advance(s)
   }
@@ -28,7 +28,9 @@ const readNumber = (s: Scanner, tokenStart: number): number => {
  * Returns whether a token was produced.
  */
 export const scanNumber = (s: Scanner, start: number): boolean => {
-  if (!isDigit(peek(s))) return false
+  // A leading-dot literal (`.5`, `.00005`) is a number; `.` followed by anything else is the
+  // identity/field-access token handled by the operator scanner.
+  if (!isDigit(peek(s)) && !(peek(s) === '.' && isDigit(peek(s, 1)))) return false
 
   const end = readNumber(s, start)
   const raw = s.text.slice(start, end)

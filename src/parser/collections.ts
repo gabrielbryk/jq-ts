@@ -1,14 +1,17 @@
 import type { ArrayNode, FilterNode, ObjectEntry, ObjectKey, ObjectNode } from '../ast'
 import type { Token } from '../tokens'
+import { keywordKinds } from '../tokens'
 import type { ParserState } from './state'
 import { spanBetween } from './state'
+
+const KEYWORD_KINDS = new Set<string>(Object.values(keywordKinds).filter(Boolean) as string[])
 
 export function parseArray(p: ParserState, start: Token): ArrayNode {
   const items: FilterNode[] = []
   if (!p.match('RBracket')) {
-    do {
-      items.push(p.parseDef(p, false))
-    } while (p.match('Comma'))
+    // jq grammar: '[' Exp ']'. The contents are one full pipe expression, so `[1,2 | .+1]` is
+    // `[(1,2) | .+1]` and `[label $f | 1, break $f, 2]` keeps the whole body under the label.
+    items.push(p.parseDef(p, true))
     p.consume('RBracket', 'Expected "]" after array elements')
   }
   return {
@@ -66,6 +69,15 @@ function parseObjectKey(p: ParserState): ObjectKey {
     return {
       kind: 'KeyIdentifier',
       name: String(token.value),
+      span: token.span,
+    }
+  }
+  // jq allows keywords as object keys: `{if: 1, and: 2}` (shorthand `{if}` reads `.if`).
+  if (KEYWORD_KINDS.has(p.peek().kind)) {
+    const token = p.advance()
+    return {
+      kind: 'KeyIdentifier',
+      name: token.value === undefined ? token.kind.toLowerCase() : String(token.value),
       span: token.span,
     }
   }

@@ -48,7 +48,8 @@ export const scanOperator = (s: Scanner, start: number): boolean => {
 
   const special = multiChar[ch]
   if (special) {
-    special(s, start)
+    // A handler returns `false` to decline (e.g. `.5` is a number, not a Dot).
+    if (special(s, start) === false) return false
     return true
   }
 

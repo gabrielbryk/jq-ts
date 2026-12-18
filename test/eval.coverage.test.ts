@@ -1015,8 +1015,8 @@ describe('coerce builtin error paths', () => {
   it('length throws for boolean', () => {
     expect(() => r('true | length')).toThrow('Cannot take length of boolean')
   })
-  it('length of null throws (not supported in this implementation)', () => {
-    expect(() => r('null | length')).toThrow('Cannot take length of null')
+  it('length of null is 0', () => {
+    expect(r('null | length')).toEqual([0])
   })
 })
 

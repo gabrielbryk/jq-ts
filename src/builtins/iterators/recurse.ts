@@ -40,14 +40,14 @@ export const recurseBuiltins: BuiltinSpec[] = [
     apply: function* (input, args, env, tracker, evaluate, span) {
       const stepExpr = args[0]!
       const conditionExpr = args[1]!
+      // def recurse(f; cond): def r: ., (f | select(cond) | r); r;
+      // cond filters each value produced by f *before* it is emitted/recursed into.
       const rec = function* (curr: Value): Generator<Value> {
         yield emit(curr, span, tracker)
-        for (const condition of evaluate(conditionExpr, curr, env, tracker)) {
-          if (!isTruthy(condition)) return
-          break
-        }
         for (const next of evaluate(stepExpr, curr, env, tracker)) {
-          yield* rec(next)
+          for (const condition of evaluate(conditionExpr, next, env, tracker)) {
+            if (isTruthy(condition)) yield* rec(next)
+          }
         }
       }
       yield* rec(input)

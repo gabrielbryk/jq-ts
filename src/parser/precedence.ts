@@ -22,7 +22,7 @@ export function parseBinding(p: ParserState, allowComma = true): FilterNode {
   while (p.match('As')) {
     const pattern = parseBindingPattern(p)
     p.consume('Pipe', 'Expected "|" after binding pattern')
-    const body = parseBinding(p, allowComma)
+    const body = p.parseDef(p, allowComma)
     expr = {
       kind: 'As',
       bind: expr,
@@ -37,7 +37,8 @@ export function parseBinding(p: ParserState, allowComma = true): FilterNode {
 export function parsePipe(p: ParserState, allowComma = true): FilterNode {
   let expr = parseComma(p, allowComma)
   while (p.match('Pipe')) {
-    const right = parseComma(p, allowComma)
+    // jq: a `def` may start any operand (`FuncDef Exp`); it extends to the end of the expression.
+    const right = p.check('Def') ? p.parseDef(p, allowComma) : parseComma(p, allowComma)
     // `Term as $x | body` binds the last stage of the pipe, as jq's grammar
     // has it: `.a | . as $t | .n` is `.a | (. as $t | .n)`.
     if (p.check('As')) {
@@ -63,7 +64,7 @@ function parseAsRest(p: ParserState, source: FilterNode, allowComma: boolean): F
   p.consume('As', 'Expected "as"')
   const pattern = parseBindingPattern(p)
   p.consume('Pipe', 'Expected "|" after binding pattern')
-  const body = parseBinding(p, allowComma)
+  const body = p.parseDef(p, allowComma)
   return {
     kind: 'As',
     bind: source,
@@ -77,7 +78,7 @@ export function parseComma(p: ParserState, allowComma = true): FilterNode {
   let expr = parseAssignment(p)
   if (!allowComma) return expr
   while (p.match('Comma')) {
-    const right = parseAssignment(p)
+    const right = p.check('Def') ? p.parseDef(p, true) : parseAssignment(p)
     expr = {
       kind: 'Comma',
       left: expr,

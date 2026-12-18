@@ -1,8 +1,10 @@
 import { LexError } from '../errors'
-import { isIdentifierPart, isIdentifierStart } from './char-classes'
+import { isDigit, isIdentifierPart, isIdentifierStart } from './char-classes'
 import { advance, makeSpan, peek, pushToken, type Scanner } from './scanner'
 
-const scanDot = (s: Scanner, start: number): void => {
+const scanDot = (s: Scanner, start: number): boolean => {
+  // `.5` is a number literal (handled by the number scanner), not `.` followed by 5.
+  if (isDigit(peek(s, 1))) return false
   advance(s)
   if (peek(s) === '.') {
     advance(s)
@@ -10,6 +12,7 @@ const scanDot = (s: Scanner, start: number): void => {
   } else {
     pushToken(s, 'Dot', start, s.pos)
   }
+  return true
 }
 
 const scanSlash = (s: Scanner, start: number): void => {
@@ -51,7 +54,7 @@ const scanVariable = (s: Scanner, start: number): void => {
 }
 
 /** Characters whose tokens need bespoke multi-character lookahead. */
-export const multiChar: Record<string, (s: Scanner, start: number) => void> = {
+export const multiChar: Record<string, (s: Scanner, start: number) => boolean | void> = {
   '.': scanDot,
   '/': scanSlash,
   '!': scanBang,
